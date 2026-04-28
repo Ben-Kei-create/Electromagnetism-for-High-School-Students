@@ -1,0 +1,425 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA000030000000000000FFFF /* ElectromagnetismApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000010000000000000FFFF /* ElectromagnetismApp.swift */; };
+		AA000031000000000000FFFF /* Problem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000011000000000000FFFF /* Problem.swift */; };
+		AA000032000000000000FFFF /* Topic.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000012000000000000FFFF /* Topic.swift */; };
+		AA000033000000000000FFFF /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000013000000000000FFFF /* AppState.swift */; };
+		AA000034000000000000FFFF /* CircuitDiagramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000014000000000000FFFF /* CircuitDiagramView.swift */; };
+		AA000035000000000000FFFF /* TopicData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000015000000000000FFFF /* TopicData.swift */; };
+		AA000036000000000000FFFF /* DCCircuitProblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000016000000000000FFFF /* DCCircuitProblems.swift */; };
+		AA000037000000000000FFFF /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000017000000000000FFFF /* ContentView.swift */; };
+		AA000038000000000000FFFF /* TopicMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000018000000000000FFFF /* TopicMapView.swift */; };
+		AA000039000000000000FFFF /* ProblemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000019000000000000FFFF /* ProblemListView.swift */; };
+		AA00003A000000000000FFFF /* ProblemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001A000000000000FFFF /* ProblemDetailView.swift */; };
+		AA00003B000000000000FFFF /* AdBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001B000000000000FFFF /* AdBannerView.swift */; };
+		AA00003F000000000000FFFF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00001F000000000000FFFF /* Assets.xcassets */; };
+		AA000040000000000000FFFF /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000020000000000000FFFF /* Preview Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA000010000000000000FFFF /* ElectromagnetismApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElectromagnetismApp.swift; sourceTree = "<group>"; };
+		AA000011000000000000FFFF /* Problem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Problem.swift; sourceTree = "<group>"; };
+		AA000012000000000000FFFF /* Topic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Topic.swift; sourceTree = "<group>"; };
+		AA000013000000000000FFFF /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		AA000014000000000000FFFF /* CircuitDiagramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircuitDiagramView.swift; sourceTree = "<group>"; };
+		AA000015000000000000FFFF /* TopicData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicData.swift; sourceTree = "<group>"; };
+		AA000016000000000000FFFF /* DCCircuitProblems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DCCircuitProblems.swift; sourceTree = "<group>"; };
+		AA000017000000000000FFFF /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		AA000018000000000000FFFF /* TopicMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopicMapView.swift; sourceTree = "<group>"; };
+		AA000019000000000000FFFF /* ProblemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProblemListView.swift; sourceTree = "<group>"; };
+		AA00001A000000000000FFFF /* ProblemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProblemDetailView.swift; sourceTree = "<group>"; };
+		AA00001B000000000000FFFF /* AdBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdBannerView.swift; sourceTree = "<group>"; };
+		AA00001F000000000000FFFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA000020000000000000FFFF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		AA000021000000000000FFFF /* ElectromagnetismApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElectromagnetismApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA000052000000000000FFFF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA000002000000000000FFFF /* MainGroup */ = {
+			isa = PBXGroup;
+			children = (
+				AA000003000000000000FFFF /* ElectromagnetismApp */,
+				AA000008000000000000FFFF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA000003000000000000FFFF /* ElectromagnetismApp */ = {
+			isa = PBXGroup;
+			children = (
+				AA000004000000000000FFFF /* App */,
+				AA000005000000000000FFFF /* Models */,
+				AA000006000000000000FFFF /* Circuit */,
+				AA000007000000000000FFFF /* Data */,
+				AA00000B000000000000FFFF /* Views */,
+				AA00001F000000000000FFFF /* Assets.xcassets */,
+				AA00000C000000000000FFFF /* Preview Content */,
+			);
+			path = ElectromagnetismApp;
+			sourceTree = "<group>";
+		};
+		AA000004000000000000FFFF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AA000010000000000000FFFF /* ElectromagnetismApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		AA000005000000000000FFFF /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				AA000011000000000000FFFF /* Problem.swift */,
+				AA000012000000000000FFFF /* Topic.swift */,
+				AA000013000000000000FFFF /* AppState.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		AA000006000000000000FFFF /* Circuit */ = {
+			isa = PBXGroup;
+			children = (
+				AA000014000000000000FFFF /* CircuitDiagramView.swift */,
+			);
+			path = Circuit;
+			sourceTree = "<group>";
+		};
+		AA000007000000000000FFFF /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				AA000015000000000000FFFF /* TopicData.swift */,
+				AA000016000000000000FFFF /* DCCircuitProblems.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
+		AA00000B000000000000FFFF /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				AA000017000000000000FFFF /* ContentView.swift */,
+				AA000018000000000000FFFF /* TopicMapView.swift */,
+				AA000019000000000000FFFF /* ProblemListView.swift */,
+				AA00001A000000000000FFFF /* ProblemDetailView.swift */,
+				AA00001B000000000000FFFF /* AdBannerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		AA00000C000000000000FFFF /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				AA000020000000000000FFFF /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		AA000008000000000000FFFF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA000021000000000000FFFF /* ElectromagnetismApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA00000A000000000000FFFF /* ElectromagnetismApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA000071000000000000FFFF /* Build configuration list for PBXNativeTarget "ElectromagnetismApp" */;
+			buildPhases = (
+				AA000050000000000000FFFF /* Sources */,
+				AA000052000000000000FFFF /* Frameworks */,
+				AA000051000000000000FFFF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ElectromagnetismApp;
+			productName = ElectromagnetismApp;
+			productReference = AA000021000000000000FFFF /* ElectromagnetismApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA000001000000000000FFFF /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					AA00000A000000000000FFFF = {
+						CreatedOnToolsVersion = 15.4;
+					};
+				};
+			};
+			buildConfigurationList = AA000070000000000000FFFF /* Build configuration list for PBXProject "ElectromagnetismApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				Base,
+			);
+			mainGroup = AA000002000000000000FFFF;
+			productRefGroup = AA000008000000000000FFFF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA00000A000000000000FFFF /* ElectromagnetismApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA000051000000000000FFFF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000040000000000000FFFF /* Preview Assets.xcassets in Resources */,
+				AA00003F000000000000FFFF /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA000050000000000000FFFF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000030000000000000FFFF /* ElectromagnetismApp.swift in Sources */,
+				AA000031000000000000FFFF /* Problem.swift in Sources */,
+				AA000032000000000000FFFF /* Topic.swift in Sources */,
+				AA000033000000000000FFFF /* AppState.swift in Sources */,
+				AA000034000000000000FFFF /* CircuitDiagramView.swift in Sources */,
+				AA000035000000000000FFFF /* TopicData.swift in Sources */,
+				AA000036000000000000FFFF /* DCCircuitProblems.swift in Sources */,
+				AA000037000000000000FFFF /* ContentView.swift in Sources */,
+				AA000038000000000000FFFF /* TopicMapView.swift in Sources */,
+				AA000039000000000000FFFF /* ProblemListView.swift in Sources */,
+				AA00003A000000000000FFFF /* ProblemDetailView.swift in Sources */,
+				AA00003B000000000000FFFF /* AdBannerView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000060000000000000FFFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		AA000061000000000000FFFF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AA000062000000000000FFFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"ElectromagnetismApp/Preview Content\"";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.electromagnetism.highschool;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA000063000000000000FFFF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"ElectromagnetismApp/Preview Content\"";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.electromagnetism.highschool;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000070000000000000FFFF /* Build configuration list for PBXProject "ElectromagnetismApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000060000000000000FFFF /* Debug */,
+				AA000061000000000000FFFF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA000071000000000000FFFF /* Build configuration list for PBXNativeTarget "ElectromagnetismApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000062000000000000FFFF /* Debug */,
+				AA000063000000000000FFFF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = AA000001000000000000FFFF /* Project object */;
+}
