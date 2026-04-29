@@ -19,6 +19,8 @@
 		AA000039000000000000FFFF /* ProblemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000019000000000000FFFF /* ProblemListView.swift */; };
 		AA00003A000000000000FFFF /* ProblemDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001A000000000000FFFF /* ProblemDetailView.swift */; };
 		AA00003B000000000000FFFF /* AdBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001B000000000000FFFF /* AdBannerView.swift */; };
+		AA00003C000000000000FFFF /* DrawingCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001C000000000000FFFF /* DrawingCanvasView.swift */; };
+		AA00003D000000000000FFFF /* CalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00001D000000000000FFFF /* CalculatorView.swift */; };
 		AA00003F000000000000FFFF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00001F000000000000FFFF /* Assets.xcassets */; };
 		AA000040000000000000FFFF /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000020000000000000FFFF /* Preview Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -36,6 +38,8 @@
 		AA000019000000000000FFFF /* ProblemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProblemListView.swift; sourceTree = "<group>"; };
 		AA00001A000000000000FFFF /* ProblemDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProblemDetailView.swift; sourceTree = "<group>"; };
 		AA00001B000000000000FFFF /* AdBannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdBannerView.swift; sourceTree = "<group>"; };
+		AA00001C000000000000FFFF /* DrawingCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingCanvasView.swift; sourceTree = "<group>"; };
+		AA00001D000000000000FFFF /* CalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculatorView.swift; sourceTree = "<group>"; };
 		AA00001F000000000000FFFF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA000020000000000000FFFF /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		AA000021000000000000FFFF /* ElectromagnetismApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ElectromagnetismApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -117,6 +121,8 @@
 				AA000019000000000000FFFF /* ProblemListView.swift */,
 				AA00001A000000000000FFFF /* ProblemDetailView.swift */,
 				AA00001B000000000000FFFF /* AdBannerView.swift */,
+				AA00001C000000000000FFFF /* DrawingCanvasView.swift */,
+				AA00001D000000000000FFFF /* CalculatorView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -219,6 +225,8 @@
 				AA000039000000000000FFFF /* ProblemListView.swift in Sources */,
 				AA00003A000000000000FFFF /* ProblemDetailView.swift in Sources */,
 				AA00003B000000000000FFFF /* AdBannerView.swift in Sources */,
+				AA00003C000000000000FFFF /* DrawingCanvasView.swift in Sources */,
+				AA00003D000000000000FFFF /* CalculatorView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

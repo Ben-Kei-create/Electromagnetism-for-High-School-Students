@@ -1,634 +1,499 @@
 import SwiftUI
 
-// 等電位カラーパレット（電位が高い順）
-private let equipotentialColors: [Color] = [
-    Color(red: 0.9, green: 0.2, blue: 0.2),   // 0: 赤（最高電位）
-    Color(red: 0.95, green: 0.55, blue: 0.1),  // 1: オレンジ
-    Color(red: 0.1, green: 0.7, blue: 0.2),    // 2: 緑
-    Color(red: 0.1, green: 0.4, blue: 0.9),    // 3: 青（最低電位 / 0V）
-    Color(red: 0.6, green: 0.1, blue: 0.8),    // 4: 紫
-    Color(red: 0.2, green: 0.7, blue: 0.8),    // 5: シアン
+// 等電位グループカラー（電位が高い順）
+// group 0 = 最高電位（赤）, group 3 = 0V（青）
+private let eqColors: [Color] = [
+    Color(red: 0.9, green: 0.15, blue: 0.15),  // 0: 赤
+    Color(red: 0.95, green: 0.50, blue: 0.05), // 1: オレンジ
+    Color(red: 0.10, green: 0.65, blue: 0.20), // 2: 緑
+    Color(red: 0.10, green: 0.35, blue: 0.90), // 3: 青
 ]
 
-func equipotentialColor(_ group: Int) -> Color {
-    guard group >= 0 && group < equipotentialColors.count else { return .gray }
-    return equipotentialColors[group]
-}
+func eqColor(_ g: Int) -> Color { eqColors[max(0, min(g, eqColors.count - 1))] }
 
 // ─────────────────────────────────────────────
-// メインビュー
+// ビュー
 // ─────────────────────────────────────────────
 
 struct CircuitDiagramView: View {
     let circuitType: CircuitDiagramType
-    @State private var animationPhase: Double = 0
-    @State private var showEquipotential: Bool = true
+    @State private var phase: Double = 0
+    @State private var showEq: Bool = true
 
     var body: some View {
         VStack(spacing: 8) {
-            // 回路図キャンバス
             Canvas { ctx, size in
-                CircuitRenderer.draw(
-                    type: circuitType,
-                    context: ctx,
-                    size: size,
-                    animationPhase: animationPhase,
-                    showEquipotential: showEquipotential
-                )
+                CircuitRenderer.draw(type: circuitType, ctx: ctx,
+                                     size: size, phase: phase, showEq: showEq)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 220)
+            .frame(height: 230)
             .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color(.separator), lineWidth: 1)
-            )
+            .overlay(RoundedRectangle(cornerRadius: 12)
+                .stroke(Color(.separator), lineWidth: 1))
 
-            // コントロール
-            HStack(spacing: 16) {
-                Toggle(isOn: $showEquipotential) {
-                    Label("等電位カラー", systemImage: "paintpalette")
-                        .font(.caption)
-                }
-                .toggleStyle(.button)
-                .buttonStyle(.bordered)
-                .tint(.blue)
+            Toggle(isOn: $showEq) {
+                Label("等電位カラー", systemImage: "paintpalette")
+                    .font(.caption)
             }
+            .toggleStyle(.button)
+            .buttonStyle(.bordered)
+            .tint(.blue)
+            .controlSize(.small)
         }
         .onAppear {
-            withAnimation(.linear(duration: 2).repeatForever(autoreverses: false)) {
-                animationPhase = 1.0
+            withAnimation(.linear(duration: 2.5).repeatForever(autoreverses: false)) {
+                phase = 1.0
             }
         }
     }
 }
 
 // ─────────────────────────────────────────────
-// レンダラー（Canvas描画ロジック）
+// レンダラー
 // ─────────────────────────────────────────────
 
 struct CircuitRenderer {
-    static func draw(
-        type: CircuitDiagramType,
-        context: GraphicsContext,
-        size: CGSize,
-        animationPhase: Double,
-        showEquipotential: Bool
-    ) {
-        let scale = min(size.width / 300, size.height / 220)
-        var ctx = context
-        ctx.translateBy(x: (size.width - 300 * scale) / 2,
-                        y: (size.height - 220 * scale) / 2)
-        ctx.scaleBy(x: scale, y: scale)
 
+    static func draw(type: CircuitDiagramType, ctx: GraphicsContext,
+                     size: CGSize, phase: Double, showEq: Bool) {
+        let scale = min(size.width / 300, size.height / 230)
+        var c = ctx
+        c.translateBy(x: (size.width  - 300 * scale) / 2,
+                      y: (size.height - 230 * scale) / 2)
+        c.scaleBy(x: scale, y: scale)
         switch type {
-        case .singleResistor:
-            drawSingleResistor(ctx, animationPhase, showEquipotential)
-        case .seriesTwoResistors:
-            drawSeriesTwoResistors(ctx, animationPhase, showEquipotential)
-        case .parallelTwoResistors:
-            drawParallelTwoResistors(ctx, animationPhase, showEquipotential)
-        case .seriesThreeResistors:
-            drawSeriesThreeResistors(ctx, animationPhase, showEquipotential)
-        case .mixedResistors:
-            drawMixedResistors(ctx, animationPhase, showEquipotential)
-        case .withInternalResistance:
-            drawWithInternalResistance(ctx, animationPhase, showEquipotential)
-        case .kirchhoffTwoLoop:
-            drawKirchhoffTwoLoop(ctx, animationPhase, showEquipotential)
-        case .bridgeCircuit:
-            drawBridgeCircuit(ctx, animationPhase, showEquipotential)
-        case .twoBatteriesSeries:
-            drawTwoBatteriesSeries(ctx, animationPhase, showEquipotential)
-        default:
-            drawPlaceholder(ctx)
+        case .singleResistor:           drawSingle(c, phase, showEq)
+        case .seriesTwoResistors:       drawSeriesTwo(c, phase, showEq)
+        case .parallelTwoResistors:     drawParallelTwo(c, phase, showEq)
+        case .seriesThreeResistors:     drawSeriesThree(c, phase, showEq)
+        case .mixedResistors:           drawMixed(c, phase, showEq)
+        case .withInternalResistance:   drawInternal(c, phase, showEq)
+        case .kirchhoffTwoLoop:         drawKirchhoff(c, phase, showEq)
+        case .bridgeCircuit:            drawBridge(c, phase, showEq)
+        case .twoBatteriesSeries:       drawTwoBatteries(c, phase, showEq)
+        default: placeholder(c)
         }
     }
 
-    // ── 描画ヘルパー ──────────────────────────────
+    // ── 基本描画プリミティブ ─────────────────────────
 
-    static func wire(_ ctx: GraphicsContext, from: CGPoint, to: CGPoint, color: Color, width: CGFloat = 2.5) {
-        var p = Path()
-        p.move(to: from)
-        p.addLine(to: to)
-        ctx.stroke(p, with: .color(color), lineWidth: width)
+    static func wire(_ c: GraphicsContext, _ a: CGPoint, _ b: CGPoint,
+                     _ color: Color, _ w: CGFloat = 2.5) {
+        var p = Path(); p.move(to: a); p.addLine(to: b)
+        c.stroke(p, with: .color(color), lineWidth: w)
     }
 
-    // 抵抗記号（ジグザグ）
-    static func resistor(_ ctx: GraphicsContext, from: CGPoint, to: CGPoint,
-                         label: String, value: String,
-                         color1: Color, color2: Color) {
-        let dx = to.x - from.x
-        let dy = to.y - from.y
-        let len = sqrt(dx * dx + dy * dy)
-        guard len > 0 else { return }
-        let ux = dx / len, uy = dy / len
-        let px = -uy, py = ux  // 垂直方向
+    // 長方形の抵抗記号（IEC / 日本規格）
+    static func resistor(_ c: GraphicsContext,
+                         _ from: CGPoint, _ to: CGPoint,
+                         _ label: String,
+                         _ col1: Color, _ col2: Color) {
+        let dx = to.x - from.x, dy = to.y - from.y
+        let len = hypot(dx, dy); guard len > 0 else { return }
+        let ux = dx/len, uy = dy/len
+        let px = -uy, py = ux           // 垂直方向
 
-        let bodyLen: CGFloat = 50
-        let leadLen = (len - bodyLen) / 2
-        let p1 = CGPoint(x: from.x + ux * leadLen, y: from.y + uy * leadLen)
-        let p2 = CGPoint(x: to.x - ux * leadLen, y: to.y - uy * leadLen)
+        let body: CGFloat = 42, half: CGFloat = 9
+        let lead = (len - body) / 2
+        let p1 = CGPoint(x: from.x + ux*lead, y: from.y + uy*lead)
+        let p2 = CGPoint(x: to.x   - ux*lead, y: to.y   - uy*lead)
 
         // リード線
-        wire(ctx, from: from, to: p1, color: color1)
-        wire(ctx, from: p2, to: to, color: color2)
+        wire(c, from, p1, col1)
+        wire(c, p2, to, col2)
 
-        // ジグザグ本体（6山）
-        let peaks = 6
-        let segLen = bodyLen / CGFloat(peaks * 2)
-        let amplitude: CGFloat = 8
-        var zigzag = Path()
-        zigzag.move(to: p1)
-        for i in 0..<(peaks * 2) {
-            let t = CGFloat(i + 1) * segLen
-            let side: CGFloat = (i % 2 == 0) ? amplitude : -amplitude
-            let pt = CGPoint(
-                x: p1.x + ux * t + px * side,
-                y: p1.y + uy * t + py * side
-            )
-            zigzag.addLine(to: pt)
-        }
-        zigzag.addLine(to: p2)
-        ctx.stroke(zigzag, with: .color(.primary), lineWidth: 2.5)
+        // 長方形ボディ
+        let corners: [CGPoint] = [
+            CGPoint(x: p1.x + px*half, y: p1.y + py*half),
+            CGPoint(x: p2.x + px*half, y: p2.y + py*half),
+            CGPoint(x: p2.x - px*half, y: p2.y - py*half),
+            CGPoint(x: p1.x - px*half, y: p1.y - py*half),
+        ]
+        var rect = Path()
+        rect.move(to: corners[0])
+        corners.dropFirst().forEach { rect.addLine(to: $0) }
+        rect.closeSubpath()
 
-        // ラベル
-        let mid = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-        let labelOffset: CGFloat = 14
-        drawLabel(ctx, at: CGPoint(x: mid.x + px * labelOffset, y: mid.y + py * labelOffset),
-                  text: "\(label)\n\(value)", size: 11)
+        c.fill(rect, with: .color(Color(.systemBackground)))
+        c.stroke(rect, with: .color(.primary), lineWidth: 2)
+
+        // ラベル（長方形の外側）
+        let mid = CGPoint(x: (from.x+to.x)/2, y: (from.y+to.y)/2)
+        c.draw(
+            Text(label).font(.system(size: 11, weight: .bold)).foregroundColor(.primary),
+            at: CGPoint(x: mid.x + px*(half+11), y: mid.y + py*(half+11))
+        )
     }
 
-    // 電池記号
-    static func battery(_ ctx: GraphicsContext, from: CGPoint, to: CGPoint,
-                        label: String,
-                        colorNeg: Color, colorPos: Color) {
-        let dx = to.x - from.x
-        let dy = to.y - from.y
-        let len = sqrt(dx * dx + dy * dy)
-        guard len > 0 else { return }
-        let ux = dx / len, uy = dy / len
+    // 電池記号（from=マイナス側, to=プラス側）
+    static func battery(_ c: GraphicsContext,
+                        _ from: CGPoint, _ to: CGPoint,
+                        _ label: String,
+                        _ colNeg: Color, _ colPos: Color) {
+        let dx = to.x-from.x, dy = to.y-from.y
+        let len = hypot(dx, dy); guard len > 0 else { return }
+        let ux = dx/len, uy = dy/len
         let px = -uy, py = ux
 
-        let gapHalf: CGFloat = 6
-        let center = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-        let neg = CGPoint(x: center.x - ux * gapHalf, y: center.y - uy * gapHalf)
-        let pos = CGPoint(x: center.x + ux * gapHalf, y: center.y + uy * gapHalf)
+        let gap: CGFloat = 7
+        let mid = CGPoint(x: (from.x+to.x)/2, y: (from.y+to.y)/2)
+        let negPt = CGPoint(x: mid.x - ux*gap, y: mid.y - uy*gap) // マイナス板
+        let posPt = CGPoint(x: mid.x + ux*gap, y: mid.y + uy*gap) // プラス板
 
-        wire(ctx, from: from, to: neg, color: colorNeg)
-        wire(ctx, from: pos, to: to, color: colorPos)
+        // リード線
+        wire(c, from, negPt, colNeg)
+        wire(c, posPt, to,   colPos)
 
-        // 短い線（マイナス極）
-        var shortLine = Path()
-        shortLine.move(to: CGPoint(x: neg.x + px * 8, y: neg.y + py * 8))
-        shortLine.addLine(to: CGPoint(x: neg.x - px * 8, y: neg.y - py * 8))
-        ctx.stroke(shortLine, with: .color(.primary), lineWidth: 2.5)
+        // 短い線（−）
+        var neg = Path()
+        neg.move(to: CGPoint(x: negPt.x + px*7,  y: negPt.y + py*7))
+        neg.addLine(to: CGPoint(x: negPt.x - px*7,  y: negPt.y - py*7))
+        c.stroke(neg, with: .color(.primary), lineWidth: 2.5)
 
-        // 長い線（プラス極）
-        var longLine = Path()
-        longLine.move(to: CGPoint(x: pos.x + px * 14, y: pos.y + py * 14))
-        longLine.addLine(to: CGPoint(x: pos.x - px * 14, y: pos.y - py * 14))
-        ctx.stroke(longLine, with: .color(.primary), lineWidth: 2.5)
+        // 長い線（＋）
+        var pos = Path()
+        pos.move(to: CGPoint(x: posPt.x + px*13, y: posPt.y + py*13))
+        pos.addLine(to: CGPoint(x: posPt.x - px*13, y: posPt.y - py*13))
+        c.stroke(pos, with: .color(.primary), lineWidth: 2.5)
 
-        // ＋／－ 記号
-        let mid = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
-        let labelPt = CGPoint(x: mid.x + px * 22, y: mid.y + py * 22)
-        drawLabel(ctx, at: labelPt, text: label, size: 11)
+        // ＋ / − ラベル
+        c.draw(Text("+").font(.system(size: 10, weight: .bold)).foregroundColor(.primary),
+               at: CGPoint(x: posPt.x + px*17, y: posPt.y + py*17))
+        c.draw(Text("−").font(.system(size: 10, weight: .bold)).foregroundColor(.primary),
+               at: CGPoint(x: negPt.x - px*17, y: negPt.y - py*17))
+
+        // ラベル（E など）
+        c.draw(Text(label).font(.system(size: 11, weight: .bold)).foregroundColor(.primary),
+               at: CGPoint(x: mid.x + px*22, y: mid.y + py*22))
     }
 
-    // 電流アニメーション（点が動く）
-    static func currentParticles(_ ctx: GraphicsContext, path: [CGPoint], phase: Double, color: Color = .yellow) {
+    // 接続点（ジャンクションドット）
+    static func dot(_ c: GraphicsContext, _ pt: CGPoint, _ col: Color) {
+        c.fill(Path(ellipseIn: CGRect(x: pt.x-4, y: pt.y-4, width: 8, height: 8)),
+               with: .color(col))
+    }
+
+    // 電流アニメーション（粒子）
+    static func particles(_ c: GraphicsContext, _ path: [CGPoint],
+                          _ phase: Double, _ col: Color = .yellow) {
         guard path.count >= 2 else { return }
-        // パスの総長を計算
-        var totalLen: CGFloat = 0
-        var segments: [(CGPoint, CGPoint, CGFloat)] = []
-        for i in 0..<path.count - 1 {
-            let dx = path[i+1].x - path[i].x
-            let dy = path[i+1].y - path[i].y
-            let l = sqrt(dx*dx + dy*dy)
-            segments.append((path[i], path[i+1], l))
-            totalLen += l
+        var segs: [(CGPoint, CGPoint, CGFloat)] = []
+        var total: CGFloat = 0
+        for i in 0..<path.count-1 {
+            let d = hypot(path[i+1].x-path[i].x, path[i+1].y-path[i].y)
+            segs.append((path[i], path[i+1], d)); total += d
         }
-
-        let particleCount = 5
-        for k in 0..<particleCount {
-            let t = (phase + Double(k) / Double(particleCount)).truncatingRemainder(dividingBy: 1.0)
-            var dist = CGFloat(t) * totalLen
+        for k in 0..<5 {
+            let t = (phase + Double(k)/5).truncatingRemainder(dividingBy: 1) * Double(total)
+            var rem = CGFloat(t)
             var pt = path[0]
-            for (s, e, l) in segments {
-                if dist <= l {
-                    let ratio = dist / l
-                    pt = CGPoint(x: s.x + (e.x - s.x) * ratio, y: s.y + (e.y - s.y) * ratio)
-                    break
+            for (s, e, l) in segs {
+                if rem <= l {
+                    let r = rem/l
+                    pt = CGPoint(x: s.x + (e.x-s.x)*r, y: s.y + (e.y-s.y)*r); break
                 }
-                dist -= l
+                rem -= l
             }
-            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 4, y: pt.y - 4, width: 8, height: 8)),
-                     with: .color(color))
+            c.fill(Path(ellipseIn: CGRect(x: pt.x-4, y: pt.y-4, width: 8, height: 8)),
+                   with: .color(col))
         }
     }
 
-    static func drawLabel(_ ctx: GraphicsContext, at pt: CGPoint, text: String, size: CGFloat = 12) {
-        ctx.draw(
-            Text(text).font(.system(size: size, weight: .medium)).foregroundColor(.primary),
-            at: pt
-        )
+    static func lbl(_ c: GraphicsContext, _ pt: CGPoint, _ text: String, _ size: CGFloat = 11) {
+        c.draw(Text(text).font(.system(size: size, weight: .medium)).foregroundColor(.primary),
+               at: pt)
     }
 
-    static func drawPlaceholder(_ ctx: GraphicsContext) {
-        ctx.draw(
-            Text("回路図準備中").font(.title3).foregroundColor(.secondary),
-            at: CGPoint(x: 150, y: 110)
-        )
+    static func placeholder(_ c: GraphicsContext) {
+        c.draw(Text("回路図準備中").font(.title3).foregroundColor(.secondary),
+               at: CGPoint(x: 150, y: 115))
     }
 
     // ─────────────────────────────────────────────
-    // 各回路の描画
+    // 各回路
+    // 原則:
+    //   battery(from=負極側, to=正極側)
+    //   HIGH(赤,group0) = 正極側につながる部分
+    //   LOW (青,group3) = 負極側につながる部分
     // ─────────────────────────────────────────────
 
-    // 1. 1電池 + 1抵抗（最もシンプル）
-    static func drawSingleResistor(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        // レイアウト: 長方形ループ
-        // 上辺中央に抵抗、下辺中央に電池
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 40
-        let rightX: CGFloat = 260
+    // 1. 1電池 + 1抵抗
+    static func drawSingle(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=35, R: CGFloat=265
+        let bL: CGFloat=100, bR: CGFloat=200   // 電池の端子位置
+        let hi = eq ? eqColor(0) : Color.primary
+        let lo = eq ? eqColor(3) : Color.primary
 
-        let highColor = showEq ? equipotentialColor(0) : Color.primary
-        let lowColor  = showEq ? equipotentialColor(3) : Color.primary
+        // HIGH側（電池+→左辺→上辺左→R左端）
+        wire(c, CGPoint(x:bL,y:B), CGPoint(x:L,y:B), hi)
+        wire(c, CGPoint(x:L,y:B),  CGPoint(x:L,y:T), hi)
+        wire(c, CGPoint(x:L,y:T),  CGPoint(x:bL,y:T), hi)
 
-        // 上辺（高電位）
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 100, y: topY), color: highColor)
-        wire(ctx, from: CGPoint(x: 200, y: topY), to: CGPoint(x: rightX, y: topY), color: highColor)
-        // 右辺
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: botY), color: highColor)
-        // 下辺（低電位）
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: 100, y: botY), color: lowColor)
-        wire(ctx, from: CGPoint(x: 200, y: botY), to: CGPoint(x: rightX, y: botY), color: lowColor)
-        // 左辺
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: botY), color: lowColor)
+        // LOW側（R右端→上辺右→右辺→電池−）
+        wire(c, CGPoint(x:bR,y:T), CGPoint(x:R,y:T), lo)
+        wire(c, CGPoint(x:R,y:T),  CGPoint(x:R,y:B), lo)
+        wire(c, CGPoint(x:R,y:B),  CGPoint(x:bR,y:B), lo)
 
-        // 抵抗（上辺）
-        resistor(ctx,
-                 from: CGPoint(x: 100, y: topY), to: CGPoint(x: 200, y: topY),
-                 label: "R", value: "",
-                 color1: highColor, color2: highColor)
+        resistor(c, CGPoint(x:bL,y:T), CGPoint(x:bR,y:T), "R", hi, lo)
+        battery(c,  CGPoint(x:bR,y:B), CGPoint(x:bL,y:B), "E", lo, hi)
 
-        // 電池（下辺）左→右 = -→+（電流は左から右へ下辺を流れる）
-        battery(ctx,
-                from: CGPoint(x: 200, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E",
-                colorNeg: lowColor, colorPos: lowColor)
-
-        // 電流アニメーション（時計回り）
-        let loop: [CGPoint] = [
-            CGPoint(x: 150, y: topY),
-            CGPoint(x: rightX, y: topY),
-            CGPoint(x: rightX, y: botY),
-            CGPoint(x: 150, y: botY),
-            CGPoint(x: leftX, y: botY),
-            CGPoint(x: leftX, y: topY),
-            CGPoint(x: 150, y: topY)
-        ]
-        currentParticles(ctx, path: loop, phase: phase)
-
-        // 電流ラベル
-        drawLabel(ctx, at: CGPoint(x: 280, y: 110), text: "I →", size: 13)
+        particles(c, [CGPoint(x:L,y:T), CGPoint(x:R,y:T), CGPoint(x:R,y:B),
+                      CGPoint(x:L,y:B), CGPoint(x:L,y:T)], ph)
     }
 
     // 2. 直列2抵抗
-    static func drawSeriesTwoResistors(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 30
-        let rightX: CGFloat = 270
+    static func drawSeriesTwo(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=25, R: CGFloat=275
+        let bL: CGFloat=100, bR: CGFloat=200
+        let jct: CGFloat=150  // R1-R2 接続点
+        let hi  = eq ? eqColor(0) : Color.primary
+        let mid = eq ? eqColor(2) : Color.primary
+        let lo  = eq ? eqColor(3) : Color.primary
 
-        // 3つの等電位ノード: 0=高, 1=中, 2=低
-        let c0 = showEq ? equipotentialColor(0) : Color.primary
-        let c1 = showEq ? equipotentialColor(2) : Color.primary
-        let c2 = showEq ? equipotentialColor(3) : Color.primary
+        // HIGH: 電池+ → 左辺 → 上辺左 → R1左
+        wire(c, CGPoint(x:bL,y:B), CGPoint(x:L,y:B), hi)
+        wire(c, CGPoint(x:L,y:B),  CGPoint(x:L,y:T), hi)
+        wire(c, CGPoint(x:L,y:T),  CGPoint(x:80,y:T), hi)
 
-        // 上辺（R1とR2の間に中間電位ノード）
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 80, y: topY), color: c0)
-        // R1: 80→160
-        wire(ctx, from: CGPoint(x: 160, y: topY), to: CGPoint(x: 210, y: topY), color: c1)
-        // R2: 210→270... wait, let me recalc
-        // R1: from(80,50) to(160,50), R2: from(160,50) to(240,50)
-        // between R1-R2 は c1
+        // MID: R1右 = R2左 の接続点
+        // LOW: R2右 → 上辺右 → 右辺 → 電池−
+        wire(c, CGPoint(x:220,y:T), CGPoint(x:R,y:T), lo)
+        wire(c, CGPoint(x:R,y:T),   CGPoint(x:R,y:B), lo)
+        wire(c, CGPoint(x:R,y:B),   CGPoint(x:bR,y:B), lo)
 
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 75, y: topY), color: c0)
-        wire(ctx, from: CGPoint(x: 165, y: topY), to: CGPoint(x: 225, y: topY), color: c1)
-        wire(ctx, from: CGPoint(x: rightX - 45, y: topY), to: CGPoint(x: rightX, y: topY), color: c2)
+        resistor(c, CGPoint(x:80,y:T),  CGPoint(x:jct,y:T), "R₁", hi,  mid)
+        resistor(c, CGPoint(x:jct,y:T), CGPoint(x:220,y:T), "R₂", mid, lo)
 
-        // 右辺
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: botY), color: c2)
-        // 下辺・左辺
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: rightX, y: botY), color: c2)
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: botY), color: c0)
+        battery(c, CGPoint(x:bR,y:B), CGPoint(x:bL,y:B), "E", lo, hi)
 
-        // R1, R2
-        resistor(ctx, from: CGPoint(x: 75, y: topY), to: CGPoint(x: 165, y: topY),
-                 label: "R₁", value: "", color1: c0, color2: c1)
-        resistor(ctx, from: CGPoint(x: 165, y: topY), to: CGPoint(x: 255, y: topY),
-                 label: "R₂", value: "", color1: c1, color2: c2)
+        if eq { dot(c, CGPoint(x:jct,y:T), mid) }
 
-        // 電池（下辺）
-        battery(ctx, from: CGPoint(x: 200, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E", colorNeg: c2, colorPos: c2)
-
-        // 中間電位ノードの点
-        if showEq {
-            ctx.fill(Path(ellipseIn: CGRect(x: 161, y: 46, width: 8, height: 8)), with: .color(c1))
-        }
-
-        // 電流
-        let loop: [CGPoint] = [
-            CGPoint(x: 150, y: topY), CGPoint(x: rightX, y: topY),
-            CGPoint(x: rightX, y: botY), CGPoint(x: 150, y: botY),
-            CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: topY), CGPoint(x: 150, y: topY)
-        ]
-        currentParticles(ctx, path: loop, phase: phase)
+        particles(c, [CGPoint(x:L,y:T), CGPoint(x:R,y:T), CGPoint(x:R,y:B),
+                      CGPoint(x:L,y:B), CGPoint(x:L,y:T)], ph)
     }
 
     // 3. 並列2抵抗
-    static func drawParallelTwoResistors(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 30
-        let rightX: CGFloat = 270
-        let r1Y: CGFloat = 80
-        let r2Y: CGFloat = 140
+    // LEFT BUS = HIGH, RIGHT BUS = LOW（トップをつなぐ水平線なし）
+    static func drawParallelTwo(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let R1y: CGFloat=85, R2y: CGFloat=145
+        let T: CGFloat=45,  B: CGFloat=195
+        let L: CGFloat=35,  Rv: CGFloat=265
+        let bL: CGFloat=100, bR: CGFloat=200
+        let hi = eq ? eqColor(0) : Color.primary
+        let lo = eq ? eqColor(3) : Color.primary
 
-        let c0 = showEq ? equipotentialColor(0) : Color.primary
-        let c3 = showEq ? equipotentialColor(3) : Color.primary
+        // LEFT BUS（全てHIGH）
+        wire(c, CGPoint(x:bL,y:B), CGPoint(x:L,y:B),   hi)
+        wire(c, CGPoint(x:L,y:B),  CGPoint(x:L,y:R1y), hi)
+        wire(c, CGPoint(x:L,y:R1y),CGPoint(x:L,y:R2y), hi)
+        wire(c, CGPoint(x:L,y:R2y),CGPoint(x:L,y:T),   hi)
 
-        // 左・右の縦幹線（同電位）
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: r1Y), color: c0)
-        wire(ctx, from: CGPoint(x: leftX, y: r1Y), to: CGPoint(x: leftX, y: r2Y), color: c0)
-        wire(ctx, from: CGPoint(x: leftX, y: r2Y), to: CGPoint(x: leftX, y: botY), color: c3)
+        // RIGHT BUS（全てLOW）
+        wire(c, CGPoint(x:Rv,y:T),  CGPoint(x:Rv,y:R1y), lo)
+        wire(c, CGPoint(x:Rv,y:R1y),CGPoint(x:Rv,y:R2y), lo)
+        wire(c, CGPoint(x:Rv,y:R2y),CGPoint(x:Rv,y:B),   lo)
+        wire(c, CGPoint(x:Rv,y:B),  CGPoint(x:bR,y:B),   lo)
 
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: r1Y), color: c0)
-        wire(ctx, from: CGPoint(x: rightX, y: r1Y), to: CGPoint(x: rightX, y: r2Y), color: c3)
-        wire(ctx, from: CGPoint(x: rightX, y: r2Y), to: CGPoint(x: rightX, y: botY), color: c3)
+        resistor(c, CGPoint(x:L,y:R1y), CGPoint(x:Rv,y:R1y), "R₁", hi, lo)
+        resistor(c, CGPoint(x:L,y:R2y), CGPoint(x:Rv,y:R2y), "R₂", hi, lo)
+        battery(c,  CGPoint(x:bR,y:B),  CGPoint(x:bL,y:B),   "E",  lo, hi)
 
-        // 上辺・下辺
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: rightX, y: topY), color: c0)
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: rightX, y: botY), color: c3)
-
-        // R1（上）
-        resistor(ctx, from: CGPoint(x: leftX, y: r1Y), to: CGPoint(x: rightX, y: r1Y),
-                 label: "R₁", value: "", color1: c0, color2: c3)
-        // R2（下）
-        resistor(ctx, from: CGPoint(x: leftX, y: r2Y), to: CGPoint(x: rightX, y: r2Y),
-                 label: "R₂", value: "", color1: c0, color2: c3)
-
-        // 電池（下辺中央）
-        battery(ctx, from: CGPoint(x: 200, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E", colorNeg: c3, colorPos: c3)
-
-        // 電流アニメーション（2経路）
-        let loop1: [CGPoint] = [
-            CGPoint(x: leftX, y: r1Y), CGPoint(x: rightX, y: r1Y),
-            CGPoint(x: rightX, y: botY), CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: r1Y)
-        ]
-        let loop2: [CGPoint] = [
-            CGPoint(x: leftX, y: r2Y), CGPoint(x: rightX, y: r2Y),
-            CGPoint(x: rightX, y: botY), CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: r2Y)
-        ]
-        currentParticles(ctx, path: loop1, phase: phase, color: .yellow)
-        currentParticles(ctx, path: loop2, phase: phase + 0.5, color: .orange)
-    }
-
-    // 4. 直並列混合（R1直列 + R2||R3）
-    static func drawMixedResistors(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 30
-        let rightX: CGFloat = 270
-        let midX: CGFloat = 160
-        let r2Y: CGFloat = 80
-        let r3Y: CGFloat = 140
-
-        let c0 = showEq ? equipotentialColor(0) : Color.primary
-        let c1 = showEq ? equipotentialColor(2) : Color.primary
-        let c3 = showEq ? equipotentialColor(3) : Color.primary
-
-        // 上辺（左→R1→中間）
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 75, y: topY), color: c0)
-        resistor(ctx, from: CGPoint(x: 75, y: topY), to: CGPoint(x: 165, y: topY),
-                 label: "R₁", value: "", color1: c0, color2: c1)
-
-        // 中間→右（幹線）
-        wire(ctx, from: CGPoint(x: midX, y: topY), to: CGPoint(x: midX, y: r2Y), color: c1)
-        wire(ctx, from: CGPoint(x: midX, y: r3Y), to: CGPoint(x: midX, y: botY), color: c3)
-
-        // R2（上の並列枝）
-        wire(ctx, from: CGPoint(x: midX, y: r2Y), to: CGPoint(x: midX + 10, y: r2Y), color: c1)
-        resistor(ctx, from: CGPoint(x: midX + 10, y: r2Y), to: CGPoint(x: rightX - 10, y: r2Y),
-                 label: "R₂", value: "", color1: c1, color2: c3)
-        wire(ctx, from: CGPoint(x: rightX - 10, y: r2Y), to: CGPoint(x: rightX, y: r2Y), color: c3)
-
-        // R3（下の並列枝）
-        wire(ctx, from: CGPoint(x: midX, y: r3Y), to: CGPoint(x: midX + 10, y: r3Y), color: c1)
-        resistor(ctx, from: CGPoint(x: midX + 10, y: r3Y), to: CGPoint(x: rightX - 10, y: r3Y),
-                 label: "R₃", value: "", color1: c1, color2: c3)
-        wire(ctx, from: CGPoint(x: rightX - 10, y: r3Y), to: CGPoint(x: rightX, y: r3Y), color: c3)
-
-        // 右辺（R2・R3の接続）
-        wire(ctx, from: CGPoint(x: rightX, y: r2Y), to: CGPoint(x: rightX, y: r3Y), color: c3)
-        wire(ctx, from: CGPoint(x: rightX, y: r3Y), to: CGPoint(x: rightX, y: botY), color: c3)
-
-        // 下辺・左辺
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: rightX, y: botY), color: c3)
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: botY), color: c0)
-
-        battery(ctx, from: CGPoint(x: 200, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E", colorNeg: c3, colorPos: c0)
-    }
-
-    // 5. 内部抵抗付き電池
-    static func drawWithInternalResistance(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 30
-        let rightX: CGFloat = 270
-
-        let c0 = showEq ? equipotentialColor(0) : Color.primary
-        let c1 = showEq ? equipotentialColor(1) : Color.primary
-        let c3 = showEq ? equipotentialColor(3) : Color.primary
-
-        // 上辺（外部抵抗R）
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 80, y: topY), color: c0)
-        resistor(ctx, from: CGPoint(x: 80, y: topY), to: CGPoint(x: 220, y: topY),
-                 label: "R", value: "（外部）", color1: c0, color2: c0)
-        wire(ctx, from: CGPoint(x: 220, y: topY), to: CGPoint(x: rightX, y: topY), color: c0)
-
-        // 右辺・下辺・左辺
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: botY), color: c0)
-
-        // 下辺: 電池(起電力) + 内部抵抗r
-        // 右側に内部抵抗r, 中央に電池
-        wire(ctx, from: CGPoint(x: rightX, y: botY), to: CGPoint(x: 230, y: botY), color: c0)
-        resistor(ctx, from: CGPoint(x: 230, y: botY), to: CGPoint(x: 170, y: botY),
-                 label: "r", value: "（内部）", color1: c0, color2: c1)
-        battery(ctx, from: CGPoint(x: 170, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E", colorNeg: c3, colorPos: c1)
-        wire(ctx, from: CGPoint(x: 100, y: botY), to: CGPoint(x: leftX, y: botY), color: c3)
-
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: botY), color: c3)
-
-        // 端子電圧の表示
-        drawLabel(ctx, at: CGPoint(x: 150, y: 195), text: "端子電圧 V = E − rI", size: 11)
-
-        let loop: [CGPoint] = [
-            CGPoint(x: 150, y: topY), CGPoint(x: rightX, y: topY),
-            CGPoint(x: rightX, y: botY), CGPoint(x: 150, y: botY),
-            CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: topY), CGPoint(x: 150, y: topY)
-        ]
-        currentParticles(ctx, path: loop, phase: phase)
-    }
-
-    // 6. 直列3抵抗（等電位3段階）
-    static func drawSeriesThreeResistors(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50
-        let botY: CGFloat = 170
-        let leftX: CGFloat = 20
-        let rightX: CGFloat = 280
-
-        let c0 = showEq ? equipotentialColor(0) : Color.primary
-        let c1 = showEq ? equipotentialColor(1) : Color.primary
-        let c2 = showEq ? equipotentialColor(2) : Color.primary
-        let c3 = showEq ? equipotentialColor(3) : Color.primary
-
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 55, y: topY), color: c0)
-        resistor(ctx, from: CGPoint(x: 55, y: topY), to: CGPoint(x: 120, y: topY),
-                 label: "R₁", value: "", color1: c0, color2: c1)
-        resistor(ctx, from: CGPoint(x: 120, y: topY), to: CGPoint(x: 190, y: topY),
-                 label: "R₂", value: "", color1: c1, color2: c2)
-        resistor(ctx, from: CGPoint(x: 190, y: topY), to: CGPoint(x: 255, y: topY),
-                 label: "R₃", value: "", color1: c2, color2: c3)
-        wire(ctx, from: CGPoint(x: 255, y: topY), to: CGPoint(x: rightX, y: topY), color: c3)
-
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: botY), color: c3)
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: rightX, y: botY), color: c3)
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: leftX, y: botY), color: c0)
-
-        battery(ctx, from: CGPoint(x: 200, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E", colorNeg: c3, colorPos: c0)
-
-        if showEq {
-            ctx.fill(Path(ellipseIn: CGRect(x: 116, y: 46, width: 8, height: 8)), with: .color(c1))
-            ctx.fill(Path(ellipseIn: CGRect(x: 186, y: 46, width: 8, height: 8)), with: .color(c2))
+        if eq {
+            dot(c, CGPoint(x:L,y:R1y),  hi)
+            dot(c, CGPoint(x:L,y:R2y),  hi)
+            dot(c, CGPoint(x:Rv,y:R1y), lo)
+            dot(c, CGPoint(x:Rv,y:R2y), lo)
         }
 
-        let loop: [CGPoint] = [
-            CGPoint(x: 150, y: topY), CGPoint(x: rightX, y: topY),
-            CGPoint(x: rightX, y: botY), CGPoint(x: 150, y: botY),
-            CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: topY), CGPoint(x: 150, y: topY)
-        ]
-        currentParticles(ctx, path: loop, phase: phase)
+        particles(c, [CGPoint(x:L,y:R1y), CGPoint(x:Rv,y:R1y),
+                      CGPoint(x:Rv,y:B),  CGPoint(x:L,y:B),
+                      CGPoint(x:L,y:R1y)], ph)
+        particles(c, [CGPoint(x:L,y:R2y), CGPoint(x:Rv,y:R2y),
+                      CGPoint(x:Rv,y:B),  CGPoint(x:L,y:B),
+                      CGPoint(x:L,y:R2y)], ph+0.5, .orange)
+    }
+
+    // 4. 直列3抵抗（等電位4段階）
+    static func drawSeriesThree(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=18, R: CGFloat=282
+        let bL: CGFloat=95, bR: CGFloat=205
+        let j1: CGFloat=124, j2: CGFloat=176  // 接続点
+        let h0 = eq ? eqColor(0) : Color.primary
+        let h1 = eq ? eqColor(1) : Color.primary
+        let h2 = eq ? eqColor(2) : Color.primary
+        let h3 = eq ? eqColor(3) : Color.primary
+
+        wire(c, CGPoint(x:bL,y:B), CGPoint(x:L,y:B),  h0)
+        wire(c, CGPoint(x:L,y:B),  CGPoint(x:L,y:T),  h0)
+        wire(c, CGPoint(x:L,y:T),  CGPoint(x:70,y:T), h0)
+
+        wire(c, CGPoint(x:230,y:T), CGPoint(x:R,y:T), h3)
+        wire(c, CGPoint(x:R,y:T),   CGPoint(x:R,y:B), h3)
+        wire(c, CGPoint(x:R,y:B),   CGPoint(x:bR,y:B),h3)
+
+        resistor(c, CGPoint(x:70, y:T), CGPoint(x:j1, y:T), "R₁", h0, h1)
+        resistor(c, CGPoint(x:j1, y:T), CGPoint(x:j2, y:T), "R₂", h1, h2)
+        resistor(c, CGPoint(x:j2, y:T), CGPoint(x:230,y:T), "R₃", h2, h3)
+        battery(c,  CGPoint(x:bR,y:B), CGPoint(x:bL,y:B), "E", h3, h0)
+
+        if eq {
+            dot(c, CGPoint(x:j1,y:T), h1)
+            dot(c, CGPoint(x:j2,y:T), h2)
+        }
+        particles(c, [CGPoint(x:L,y:T), CGPoint(x:R,y:T), CGPoint(x:R,y:B),
+                      CGPoint(x:L,y:B), CGPoint(x:L,y:T)], ph)
+    }
+
+    // 5. 直並列混合（R1直列 + R2||R3並列）
+    static func drawMixed(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=28, R: CGFloat=272
+        let bL: CGFloat=95, bR: CGFloat=205
+        let mx: CGFloat=148  // 並列部分の左端
+        let R2y: CGFloat=85, R3y: CGFloat=145
+        let hi  = eq ? eqColor(0) : Color.primary
+        let mid = eq ? eqColor(2) : Color.primary
+        let lo  = eq ? eqColor(3) : Color.primary
+
+        // HIGH: 電池+ → 左辺 → 上辺左 → R1左
+        wire(c, CGPoint(x:bL,y:B), CGPoint(x:L,y:B),  hi)
+        wire(c, CGPoint(x:L,y:B),  CGPoint(x:L,y:T),  hi)
+        wire(c, CGPoint(x:L,y:T),  CGPoint(x:65,y:T), hi)
+
+        // R1（直列）上辺
+        resistor(c, CGPoint(x:65,y:T), CGPoint(x:mx,y:T), "R₁", hi, mid)
+
+        // 接続点から並列部分へ縦に分岐
+        wire(c, CGPoint(x:mx,y:T),   CGPoint(x:mx,y:R2y), mid)
+        wire(c, CGPoint(x:mx,y:R2y), CGPoint(x:mx,y:R3y), mid)
+        wire(c, CGPoint(x:mx,y:R3y), CGPoint(x:mx,y:B),   lo)  // ← ここは並列出口側
+
+        // R2（上の並列枝）
+        resistor(c, CGPoint(x:mx,y:R2y), CGPoint(x:R,y:R2y), "R₂", mid, lo)
+        // R3（下の並列枝）
+        resistor(c, CGPoint(x:mx,y:R3y), CGPoint(x:R,y:R3y), "R₃", mid, lo)
+
+        // RIGHT BUS（LOW）
+        wire(c, CGPoint(x:R,y:R2y), CGPoint(x:R,y:R3y), lo)
+        wire(c, CGPoint(x:R,y:R3y), CGPoint(x:R,y:B),   lo)
+        wire(c, CGPoint(x:R,y:B),   CGPoint(x:bR,y:B),  lo)
+
+        // 下辺左
+        wire(c, CGPoint(x:mx,y:B),  CGPoint(x:L,y:B), hi)  // 実際は電池+ 側→ここHIGH
+
+        battery(c, CGPoint(x:bR,y:B), CGPoint(x:bL,y:B), "E", lo, hi)
+
+        if eq {
+            dot(c, CGPoint(x:mx,y:R2y), mid)
+            dot(c, CGPoint(x:mx,y:R3y), mid)
+        }
+    }
+
+    // 6. 内部抵抗付き電池
+    static func drawInternal(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=30, R: CGFloat=270
+        let hi = eq ? eqColor(0) : Color.primary
+        let lo = eq ? eqColor(3) : Color.primary
+
+        // 上辺：外部抵抗R
+        wire(c,  CGPoint(x:L,y:T),   CGPoint(x:75,y:T),  hi)
+        resistor(c, CGPoint(x:75,y:T), CGPoint(x:225,y:T), "R（外部）", hi, lo)
+        wire(c,  CGPoint(x:225,y:T), CGPoint(x:R,y:T),   lo)
+
+        // 右辺・左辺
+        wire(c, CGPoint(x:R,y:T), CGPoint(x:R,y:B), lo)
+        wire(c, CGPoint(x:L,y:T), CGPoint(x:L,y:B), hi)
+
+        // 下辺：電池E＋内部抵抗r（内部抵抗は電池の内部として右側に描く）
+        // 配置: L → [+E-] → 中央 → [r] → R
+        // 電池: from=中央(neg), to=L寄り(pos)
+        battery(c,  CGPoint(x:160,y:B), CGPoint(x:90,y:B),  "E",  lo, hi)
+        // 内部抵抗r: 右側
+        wire(c,  CGPoint(x:R,y:B),    CGPoint(x:240,y:B), lo)
+        resistor(c, CGPoint(x:240,y:B), CGPoint(x:160,y:B), "r（内部）", lo, lo)
+
+        // 電池+端子 → L
+        wire(c, CGPoint(x:90,y:B), CGPoint(x:L,y:B), hi)
+
+        // 端子電圧の補足ラベル
+        c.draw(Text("V = E − rI").font(.system(size: 10)).foregroundColor(.secondary),
+               at: CGPoint(x: 150, y: 210))
+
+        particles(c, [CGPoint(x:L,y:T), CGPoint(x:R,y:T), CGPoint(x:R,y:B),
+                      CGPoint(x:L,y:B), CGPoint(x:L,y:T)], ph)
     }
 
     // 7. キルヒホッフ（2ループ）
-    static func drawKirchhoffTwoLoop(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 40
-        let botY: CGFloat = 180
-        let x0: CGFloat = 20
-        let x1: CGFloat = 140
-        let x2: CGFloat = 280
+    static func drawKirchhoff(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=40, B: CGFloat=190, x0: CGFloat=20, x1: CGFloat=148, x2: CGFloat=280
+        let p = Color.primary
 
-        let primary = Color.primary
+        wire(c, CGPoint(x:x0,y:T), CGPoint(x:x2,y:T), p)
+        wire(c, CGPoint(x:x0,y:B), CGPoint(x:x2,y:B), p)
+        wire(c, CGPoint(x:x0,y:T), CGPoint(x:x0,y:B), p)
+        wire(c, CGPoint(x:x2,y:T), CGPoint(x:x2,y:B), p)
+        wire(c, CGPoint(x:x1,y:T), CGPoint(x:x1,y:B), p)
 
-        wire(ctx, from: CGPoint(x: x0, y: topY), to: CGPoint(x: x2, y: topY), color: primary)
-        wire(ctx, from: CGPoint(x: x0, y: botY), to: CGPoint(x: x2, y: botY), color: primary)
-        wire(ctx, from: CGPoint(x: x0, y: topY), to: CGPoint(x: x0, y: botY), color: primary)
-        wire(ctx, from: CGPoint(x: x2, y: topY), to: CGPoint(x: x2, y: botY), color: primary)
-        wire(ctx, from: CGPoint(x: x1, y: topY), to: CGPoint(x: x1, y: botY), color: primary)
+        resistor(c, CGPoint(x:x0,y:T), CGPoint(x:x1,y:T), "R₁", p, p)
+        resistor(c, CGPoint(x:x1,y:T), CGPoint(x:x2,y:T), "R₃", p, p)
 
-        // R1（左上）
-        resistor(ctx, from: CGPoint(x: x0, y: topY), to: CGPoint(x: x1, y: topY),
-                 label: "R₁", value: "", color1: primary, color2: primary)
-        // R2（中央縦）
-        resistor(ctx, from: CGPoint(x: x1, y: topY + 30), to: CGPoint(x: x1, y: botY - 30),
-                 label: "R₂", value: "", color1: primary, color2: primary)
-        // R3（右上）
-        resistor(ctx, from: CGPoint(x: x1, y: topY), to: CGPoint(x: x2, y: topY),
-                 label: "R₃", value: "", color1: primary, color2: primary)
+        // 中央縦の抵抗
+        resistor(c, CGPoint(x:x1,y:T+40), CGPoint(x:x1,y:B-40), "R₂", p, p)
 
-        // E1（左下）
-        battery(ctx, from: CGPoint(x: x0, y: botY - 10), to: CGPoint(x: x0, y: botY + 10),
-                label: "E₁", colorNeg: primary, colorPos: primary)
-        battery(ctx, from: CGPoint(x: x2 - 10, y: botY), to: CGPoint(x: x2 + 10, y: botY),
-                label: "E₂", colorNeg: primary, colorPos: primary)
+        battery(c, CGPoint(x:x0,y:B-10), CGPoint(x:x0,y:B+10), "E₁", p, p)
+        battery(c, CGPoint(x:x2,y:B-10), CGPoint(x:x2,y:B+10), "E₂", p, p)
 
-        drawLabel(ctx, at: CGPoint(x: 70, y: 120), text: "I₁", size: 12)
-        drawLabel(ctx, at: CGPoint(x: 150, y: 120), text: "I₂", size: 12)
-        drawLabel(ctx, at: CGPoint(x: 215, y: 120), text: "I₃", size: 12)
+        lbl(c, CGPoint(x:80,y:120),  "I₁", 12)
+        lbl(c, CGPoint(x:152,y:130), "I₂", 12)
+        lbl(c, CGPoint(x:215,y:120), "I₃", 12)
     }
 
     // 8. ブリッジ回路（ホイートストン）
-    static func drawBridgeCircuit(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let cx: CGFloat = 150, cy: CGFloat = 110
-        let top    = CGPoint(x: cx, y: 30)
-        let left   = CGPoint(x: 50, y: cy)
-        let right  = CGPoint(x: 250, y: cy)
-        let bottom = CGPoint(x: cx, y: 190)
+    static func drawBridge(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let cx: CGFloat=150, cy: CGFloat=115
+        let top    = CGPoint(x:cx,  y:30)
+        let left   = CGPoint(x:55,  y:cy)
+        let right  = CGPoint(x:245, y:cy)
+        let bottom = CGPoint(x:cx,  y:200)
+        let p = Color.primary
 
-        let primary = Color.primary
-        let balanced = showEq ? Color.green : primary
+        resistor(c, top,    left,   "R₁", p, p)
+        resistor(c, top,    right,  "R₂", p, p)
+        resistor(c, left,   bottom, "R₃", p, p)
+        resistor(c, right,  bottom, "R₄", p, p)
 
-        // 4辺の抵抗
-        resistor(ctx, from: top, to: left, label: "R₁", value: "", color1: primary, color2: primary)
-        resistor(ctx, from: top, to: right, label: "R₂", value: "", color1: primary, color2: primary)
-        resistor(ctx, from: left, to: bottom, label: "R₃", value: "", color1: primary, color2: primary)
-        resistor(ctx, from: right, to: bottom, label: "R₄", value: "", color1: primary, color2: primary)
+        // 検流計（破線）
+        var g = Path(); g.move(to: left); g.addLine(to: right)
+        c.stroke(g, with: .color(eq ? Color.green : p),
+                 style: StrokeStyle(lineWidth: 2, dash: [6,4]))
+        lbl(c, CGPoint(x:cx,y:cy-14), "G", 12)
 
-        // 検流計（中央）
-        let midPath = Path { p in
-            p.move(to: left)
-            p.addLine(to: right)
-        }
-        ctx.stroke(midPath, with: .color(balanced), style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
-        drawLabel(ctx, at: CGPoint(x: cx, y: cy - 12), text: "G", size: 12)
+        battery(c, CGPoint(x:bottom.x+25,y:bottom.y),
+                   CGPoint(x:bottom.x-25,y:bottom.y), "E", p, p)
 
-        // 電池（下）
-        battery(ctx, from: CGPoint(x: bottom.x + 20, y: bottom.y),
-                to: CGPoint(x: bottom.x - 20, y: bottom.y),
-                label: "E", colorNeg: primary, colorPos: primary)
-
-        if showEq {
-            drawLabel(ctx, at: CGPoint(x: cx, y: 210), text: "平衡: R₁/R₂ = R₃/R₄", size: 10)
+        if eq {
+            c.draw(Text("平衡: R₁/R₂ = R₃/R₄").font(.system(size:10)).foregroundColor(.green),
+                   at: CGPoint(x:150, y:220))
         }
     }
 
-    // 9. 2電池直列
-    static func drawTwoBatteriesSeries(_ ctx: GraphicsContext, _ phase: Double, _ showEq: Bool) {
-        let topY: CGFloat = 50, botY: CGFloat = 170
-        let leftX: CGFloat = 30, rightX: CGFloat = 270
-        let primary = Color.primary
+    // 9. 2電池直列（内部抵抗あり）
+    static func drawTwoBatteries(_ c: GraphicsContext, _ ph: Double, _ eq: Bool) {
+        let T: CGFloat=55, B: CGFloat=175, L: CGFloat=30, R: CGFloat=270
+        let p = Color.primary
 
-        wire(ctx, from: CGPoint(x: leftX, y: topY), to: CGPoint(x: 100, y: topY), color: primary)
-        resistor(ctx, from: CGPoint(x: 100, y: topY), to: CGPoint(x: 200, y: topY),
-                 label: "R", value: "", color1: primary, color2: primary)
-        wire(ctx, from: CGPoint(x: 200, y: topY), to: CGPoint(x: rightX, y: topY), color: primary)
-        wire(ctx, from: CGPoint(x: rightX, y: topY), to: CGPoint(x: rightX, y: botY), color: primary)
+        wire(c, CGPoint(x:L,y:T),   CGPoint(x:80,y:T),  p)
+        resistor(c, CGPoint(x:80,y:T), CGPoint(x:220,y:T), "R", p, p)
+        wire(c, CGPoint(x:220,y:T), CGPoint(x:R,y:T),   p)
+        wire(c, CGPoint(x:R,y:T),   CGPoint(x:R,y:B),   p)
+        wire(c, CGPoint(x:R,y:B),   CGPoint(x:230,y:B), p)
+        battery(c, CGPoint(x:230,y:B), CGPoint(x:165,y:B), "E₁", p, p)
+        battery(c, CGPoint(x:165,y:B), CGPoint(x:100,y:B), "E₂", p, p)
+        wire(c, CGPoint(x:100,y:B), CGPoint(x:L,y:B), p)
+        wire(c, CGPoint(x:L,y:B),   CGPoint(x:L,y:T), p)
 
-        // E1（下辺右）
-        wire(ctx, from: CGPoint(x: rightX, y: botY), to: CGPoint(x: 220, y: botY), color: primary)
-        battery(ctx, from: CGPoint(x: 220, y: botY), to: CGPoint(x: 160, y: botY),
-                label: "E₁", colorNeg: primary, colorPos: primary)
-        battery(ctx, from: CGPoint(x: 160, y: botY), to: CGPoint(x: 100, y: botY),
-                label: "E₂", colorNeg: primary, colorPos: primary)
-        wire(ctx, from: CGPoint(x: 100, y: botY), to: CGPoint(x: leftX, y: botY), color: primary)
-        wire(ctx, from: CGPoint(x: leftX, y: botY), to: CGPoint(x: leftX, y: topY), color: primary)
-
-        let loop: [CGPoint] = [
-            CGPoint(x: 150, y: topY), CGPoint(x: rightX, y: topY),
-            CGPoint(x: rightX, y: botY), CGPoint(x: 150, y: botY),
-            CGPoint(x: leftX, y: botY), CGPoint(x: leftX, y: topY), CGPoint(x: 150, y: topY)
-        ]
-        currentParticles(ctx, path: loop, phase: phase)
+        particles(c, [CGPoint(x:L,y:T), CGPoint(x:R,y:T), CGPoint(x:R,y:B),
+                      CGPoint(x:L,y:B), CGPoint(x:L,y:T)], ph)
     }
 }
